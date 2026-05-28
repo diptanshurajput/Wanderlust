@@ -1,0 +1,158 @@
+<% layout("/layouts/boilerplate") %>
+
+  <body>
+    <div class="row justify-content-center mt-3">
+      <div class="col-12 col-md-8 col-lg-6">
+        <h3>
+          <%= listing.title %>:
+        </h3>
+
+        <div class="show-card" style="width: 50rem">
+          <img src="<%= listing.image.url %>" class="card-img-top show-img rounded-3" alt="listing_image" style="height: 30vh; object-fit: cover;">
+          <div class="card-body">
+            <p class="card-text"><b> Owned by "<i>
+                  <%= listing.owner.username %>
+                </i>"</b></p>
+            <p class="card-text">
+              <%= listing.description %>
+            </p>
+            <p class="card-text">
+              &#x20B9; <%= listing.price.toLocaleString("en-IN") %>
+            </p>
+            <p class="card-text">
+              <%= listing.location %>
+            </p>
+            <p class="card-text">
+              <%= listing.country %>
+            </p>
+          </div>
+        </div>
+
+        <% if(currentUser && listing.owner.equals(currentUser._id)) { %>
+
+          <div class="buttens d-flex gap-3 my-3">
+            <a href="/listings/<%= listing._id %>/edit">
+              <button type="submit" class="btn btn-dark edit-btn">
+                Edit<i class="fa-solid fa-angles-right"></i></button></a>
+            <br /><br />
+            <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE">
+              <button class="btn btn-dark delete-btn">
+                Delete!!<i class="fa-solid fa-angles-right"></i>
+              </button>
+            </form>
+          </div>
+
+          <% } %>
+
+
+      </div>
+
+      <hr>
+
+      <div class="col-8 offset-2" mt-3>
+
+        <!-- Review Form -->
+        <% if(currentUser) { %>
+
+          <h4>Leave a Review</h4>
+          <br>
+          <form method="POST" action="/listings/<%= listing._id %>/reviews" class="needs-validation" novalidate>
+
+            <div class="rating-wrapper mb-3" mt-3>
+              <label for="rating" class="form-label">Rating :)</label>
+              <br>
+              <div class="star-container">
+                <i class="fa-regular fa-star star" data-value="1"></i>
+                <i class="fa-regular fa-star star" data-value="2"></i>
+                <i class="fa-regular fa-star star" data-value="3"></i>
+                <i class="fa-regular fa-star star" data-value="4"></i>
+                <i class="fa-regular fa-star star" data-value="5"></i>
+
+                <div class="rating-popup" id="ratingPopup"></div>
+              </div>
+              <input type="hidden" name="review[rating]" id="ratingInput" value="0" required>
+            </div>
+
+            <div class="mb-3" mt-3>
+              <label for="comment" class="form-label">Your Review :)</label>
+              <textarea class="form-control" name="review[comment]" id="comment" rows="5" required></textarea>
+              <div class="invalid-feedback">
+                Please provide a review before submitting.
+              </div>
+            </div>
+
+            <button class="btn btn-primary">Submit Review</button>
+          </form>
+
+          <hr />
+          <% } %>
+
+            <!-- Review form end -->
+
+            <% if(listing.reviews.length> 0) { %>
+              <h4>Reviews:</h4>
+              <hr>
+              <div class="row">
+                <% for (review of listing.reviews){ %>
+                  <div class="card  col-6">
+                    <div class="card-body">
+                      <hr>
+                      <h5 class="card-title"><b> @<%= review.author.username %></b></h5>
+                      <p class="card-text">
+                        <%= review.comment %>
+                      </p>
+                      <p class="card-text">Rating: <%= review.rating %>
+                      </p>
+                      <% let rate=review.rating %>
+                        <% for (let i=0; i < rate; i++) {%>
+                          <i class="fa-solid fa-star"></i>
+                          <% } %>
+                            <br>
+                            <br>
+                            <% if(currentUser && review.author.equals(currentUser._id)) { %>
+                              <form method="POST"
+                                action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE">
+                                <button class="btn btn-dark delete-btn rev-del">Delete</button>
+                              </form>
+                              <% } %>
+                                <hr>
+                    </div>
+                  </div>
+
+                  <%}%>
+              </div>
+              <% } %>
+
+      </div>
+      <div class="col-8 offset-2" mt-3>
+        <h3>Where you,ll be</h3>
+        <div id="map" style="height: 400px;"></div>
+
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+        <script>
+  // Backend se aaye hue coordinates ko JavaScript variables me save kiya
+  const lat = parseFloat("<%= coordinates.lat %>");
+  const lon = parseFloat("<%= coordinates.lon %>");
+
+  // Map setup coordinates ke hisab se
+  const map = L.map('map').setView([lat, lon], 12); 
+
+  // OpenStreetMap ke free tiles load karna
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  // Marker add karna us location par
+  L.marker([lat, lon]).addTo(map)
+    .bindPopup(`<b><%= listing.location %></b><br>Welcome to this listing!`)
+    .openPopup();
+</script>
+
+      </div>
+    </div>
+
+    <script src="/js/map.js"></script>
+
+  </body>

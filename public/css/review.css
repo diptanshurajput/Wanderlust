@@ -1,0 +1,64 @@
+.rating-wrapper {
+    margin-bottom: 1.5rem;
+}
+
+.star-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0px;
+}
+
+.star {
+    font-size: 1.8rem;
+    color: #ccc;
+    cursor: pointer;
+    transition: color 0.2s ease, transform 0.1s ease;
+    padding: 0 4px;
+}
+
+.star:hover {
+    transform: scale(1.1);
+}
+
+/* Jab star active ya hover state me ho toh color gold ho jaye */
+.star.gold {
+    color: #ffc107;
+    /* color: black; */
+}
+
+/* Popup / Tooltip Styling */
+.rating-popup {
+    position: absolute;
+    bottom: 45px;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    background-color: #333;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+    opacity: 0;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+/* Popup ka chota arrow niche ki taraf */
+.rating-popup::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+/* Container par hover hote hi popup show hoga */
+.star-container:hover .rating-popup {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+}
